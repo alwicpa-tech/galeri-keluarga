@@ -1,25 +1,8 @@
-<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow,noarchive"><meta name=referrer content=no-referrer><title>Galeri keluarga</title>
-<style>
-*{box-sizing:border-box}body{color:#3d3026;margin:0;background:#f5f0e8;font:16px/1.5 system-ui}main{min-height:100svh;display:grid;place-items:center;padding:24px}form{width:min(100%,410px);min-width:0}small{letter-spacing:3px;font-size:11px;font-weight:650;color:#8a5a31}h1{font:normal clamp(36px,8vw,54px) Georgia;letter-spacing:-2px;margin:13px 0 28px}input,button{font:inherit;min-height:50px;border:0;border-radius:10px}input{background:white;width:100%;padding:12px 80px 12px 14px;color:inherit}div{position:relative;margin:8px 0 16px}button{cursor:pointer;background:#392c22;color:white;width:100%;padding:10px 14px}#show{position:absolute;right:0;top:0;background:none;width:auto;color:#755239;font-size:14px}p{font-size:14px;color:#795033}button:disabled{opacity:.7}svg{display:block;margin-bottom:42px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f7f4ee}
-</style>
-<main><form><svg width="78" height="67" viewBox="0 0 78 67" fill="none" stroke="#98643c" stroke-width="1.5"><path d="M3 62h72M10 62V28L39 5l29 23v34M20 62V32l19-15 19 15v30M30 62V37l9-7 9 7v25"/></svg><small>RUMAH · AKSES PRIBADI</small><h1>Galeri keluarga</h1><label for=pw>Kata sandi</label><div><input id=pw type=password autocomplete=current-password autocapitalize=none spellcheck=false required><button type=button id=show>Lihat</button></div><button id=enter>Buka galeri　→</button><p id=msg role=status>Masukkan kata sandi dari keluarga untuk melihat rumah.</p></form></main>
-<script>
-const pw=document.querySelector('#pw'),btn=document.querySelector('#enter'),msg=document.querySelector('#msg'),see=document.querySelector('#show')
-see.onclick=()=>{pw.type=pw.type==='password'?'text':'password';see.textContent=pw.type==='password'?'Lihat':'Tutup'}
-let cache
-document.querySelector('form').onsubmit=async e=>{
-e.preventDefault();btn.disabled=true;msg.textContent='Membuka galeri…'
-try{
-if(!globalThis.crypto?.subtle||!globalThis.DecompressionStream)throw Error('Gunakan Safari atau Chrome versi terbaru.')
-if(!cache){const res=await fetch('./gallery.bin',{cache:'no-store'});if(!res.ok)throw Error('Galeri belum tersedia. Coba lagi nanti.');cache=new Uint8Array(await res.arrayBuffer())}
-const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.value.trim()),'PBKDF2',false,['deriveKey'])
-const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:cache.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
-const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:cache.slice(16,28)},k,cache.subarray(28))
-const [site,model]=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-pw.value='';cache=null
-const f=document.createElement('iframe');f.title='Rumah Karadenan';window.tourBlob=new Blob([model],{type:'text/html;charset=utf-8'})
-f.srcdoc=site.replace("'tour.html'","URL.createObjectURL(parent.tourBlob)")
-document.body.replaceChildren(f)
-}catch(err){btn.disabled=false;msg.textContent=err.name==='OperationError'?'Kata sandi tidak cocok. Coba lagi.':'Galeri belum bisa dibuka. Periksa koneksi dan gunakan peramban terbaru.';pw.focus()}
-}
-</script></html>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-v6Y6dMJTrigFI/cCYTlmcmmhypG8vsf69YaKirZLQM8='; connect-src 'self' blob: data:; img-src blob: data:; frame-src blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Ruang keluarga</title><link rel="stylesheet" href="style.css"></head><body>
+<main id="gate"><form id="enter"><div class="mark" aria-hidden="true"><svg viewBox="0 0 52 50" width="54" height="52" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 43V21L26 4l23 17v22H3ZM11 43V25L26 14l15 11v18M20 43V29h12v14"/></svg></div><p class="cap">ARSIP KELUARGA</p><h1>Selamat datang</h1><label for="pass">Kata sandi</label><input type="password" id="pass" required autocomplete="off" spellcheck="false"><button>Masuk</button><p id="error" role="status"></p></form></main>
+<section hidden id="app"><header><strong>Ruang keluarga</strong><button id="gallery" aria-pressed="true">Galeri</button><button id="tour" aria-pressed="false">Tur 3D</button><button id="lock">Keluar</button></header>
+<div id="album"><div id="stage"><img id="photo" alt=""><p id="wait" role="status"></p></div><footer><button id="prev" aria-label="Sebelumnya">←</button><div><small id="counter"></small><h2 aria-live="polite" id="caption"></h2></div><button id="next" aria-label="Berikutnya">→</button></footer><nav id="list" aria-label="Pilih gambar"></nav></div>
+<iframe hidden id="frame" title="Tur rumah" sandbox="allow-scripts allow-same-origin"></iframe><p id="warning" hidden role="alert">Tur belum dapat dimuat. Periksa dukungan WebGL 2 atau kembali ke galeri.</p></section><script src="app.js"></script></body></html>
